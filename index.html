@@ -5,9 +5,12 @@
 <title>半音间 · 伴奏升降调</title><meta name="description" content="选一段伴奏试调，试听后导出整首 WAV 或 MP3。">
 <link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css">
 </head><body>
-<header><div class="head"><a href="./" class="brand"><i aria-hidden="true">♭</i>半音间</a><span lang="en">Semitone Studio</span></div></header>
+<header><div class="head"><a href="./" class="brand"><b class="brand-icon" aria-hidden="true">♭</b>半音间</a><span lang="en">Semitone Studio</span></div></header>
 <main>
-<section class="sleeve" aria-label="半音间唱片封面"><h1 lang="en">Semitone<br><em>Studio.</em></h1><div class="sleeve-foot"><span>半音间</span><i aria-hidden="true">♭</i></div></section>
+<section class="sleeve" aria-labelledby="cover-title">
+<h1 id="cover-title">半音间</h1>
+<div class="disc-window" aria-hidden="true"><div class="disc"><div class="label"></div></div></div>
+</section>
 <div class="desk"><section class="card">
 <h2>伴奏升降调</h2>
 <label class="file-button"><span class="file-symbol" aria-hidden="true">♫</span><span class="file-info"><strong id="filename">选择伴奏</strong><small id="fileinfo">MP3、WAV 或 FLAC · 最长 10 分钟</small></span><span id="choose" aria-hidden="true">选文件</span><input id="file" type="file" accept=".mp3,.wav,.flac,audio/mpeg,audio/wav,audio/x-wav,audio/flac" aria-label="选择伴奏文件"></label>
@@ -23,4 +26,4 @@
 <div class="clip-footer"><label><input type="checkbox" id="loopClip">循环这段</label><span id="clipState" role="status"></span></div></section>
 <button class="primary" id="generate" disabled>生成整首伴奏</button><div id="notice" role="status"></div><progress id="progress" max="100" hidden></progress></section>
 <section id="listen" class="card playback" hidden><div class="row"><h3>整首试听</h3><div id="switch" hidden><button id="original" aria-pressed="true">原音频</button><button id="shifted" aria-pressed="false">调整后</button></div></div><audio controls preload="metadata" id="player" aria-label="伴奏试听"></audio><div id="exports" hidden><a id="wav" class="download">下载 WAV <small>音质优先</small></a><a id="mp3" class="download secondary">下载 MP3 <small>方便分享</small></a></div></section>
-<p class="privacy">音频只在你的设备上处理。</p></div></main><script src="app.js" defer></script><script src="preview.js" defer></script></body></html>
+</div></main><script src="app.js" defer></script><script src="preview.js" defer></script></body></html>

@@ -1,6 +1,6 @@
 # 半音间 · Semitone Studio
 
-[打开半音间](https://dun-ma.github.io/banyinjian/)
+[在线给伴奏升降调](https://keyshift-0wae.onrender.com/) · [备用入口](https://dun-ma.github.io/banyinjian/)
 
 选一首 MP3、WAV 或 FLAC，点减号或加号调整音高。每次调整一个半音，最多可以升降一个八度。在波形上选起点，试听 30 秒或 60 秒，可从同一句比较原调和当前调。勾选「循环这段」可反复跟唱。接近曲尾时试听到歌曲结束。点「生成整首伴奏」后，可以在同一句切换原音频和调整后的版本。演出或继续剪辑选 WAV，分享给同学选 MP3。
 

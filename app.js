@@ -32,7 +32,7 @@ function invalidate() {
   for (const url of [wavURL, mp3URL]) if (url) URL.revokeObjectURL(url);
   wavURL = mp3URL = null;
   el("exports").hidden = el("switch").hidden = el("progress").hidden = true;
-  el("generate").textContent = "生成伴奏";
+  el("generate").textContent = "生成整首伴奏";
   el("generate").disabled = !decoded;
 }
 function changePitch(step) {
@@ -45,6 +45,7 @@ function changePitch(step) {
   el("minus").disabled = value === -12;
   el("plus").disabled = value === 12;
   if (decoded) notice("");
+  previewPitchChanged();
 }
 el("minus").onclick = () => changePitch(+el("pitch").value - 1);
 el("plus").onclick = () => changePitch(+el("pitch").value + 1);
@@ -52,7 +53,7 @@ el("reset").onclick = () => changePitch(0);
 el("pitch").oninput = () => changePitch(+el("pitch").value);
 el("original").onclick = () => listen(false);
 el("shifted").onclick = () => listen(true);
-el("preserveVoice").onchange = () => { invalidate(); if (decoded) notice(""); };
+el("preserveVoice").onchange = () => { invalidate(); if (decoded) notice(""); previewPitchChanged(); };
 
 // Web Audio decodes to the context's rate. Read the container first to avoid
 // silently resampling a WAV or MP3 before pitch processing.
@@ -93,6 +94,7 @@ el("file").onchange = async event => {
   if (!file) return;
   event.target.value = "";
   const token = ++revision;
+  resetPreview();
   decoded = null;
   originalMp3 = originalWav = null;
   invalidate();
@@ -116,6 +118,7 @@ el("file").onchange = async event => {
     if (buffer.duration > 600 || !buffer.length) throw Error("请选择 10 分钟以内、有声音轨道的伴奏。");
     if (buffer.numberOfChannels > 2) throw Error("请选择单声道或立体声伴奏。");
     decoded = buffer;
+    setupPreview();
     originalWav = info.wav ? file : null;
     originalMp3 = info.mp3 ? file : null;
     baseName = file.name.replace(/\.[^.]+$/, "");
@@ -131,6 +134,7 @@ el("file").onchange = async event => {
 };
 el("generate").onclick = () => {
   if (!decoded || worker) return;
+  stopPreview();
   const steps = +el("pitch").value;
   function fail(message) { invalidate(); notice(message); }
   try {

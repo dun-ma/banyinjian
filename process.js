@@ -141,7 +141,11 @@ async function encode(channels, rate, reuseMp3, reuseWav) {
 onmessage = async ({data}) => {
   try {
     const shifted = await transpose(data.channels, data.rate, data.steps, data.preserveVoice);
-    postMessage(await encode(shifted, data.rate, data.reuseMp3, data.reuseWav));
+    if (data.preview) {
+      postMessage({channels:shifted}, shifted.map(ch => ch.buffer));
+    } else {
+      postMessage(await encode(shifted, data.rate, data.reuseMp3, data.reuseWav));
+    }
   } catch (error) {
     console.error(error);
     postMessage({error:"处理失败，请重新生成，或改用较短的 MP3、WAV 文件。"});

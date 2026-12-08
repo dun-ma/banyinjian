@@ -1,6 +1,8 @@
 "use strict";
 const clipCache = new Map();
-let audioContext, clipNode, clipWorker, activeMode = null, clipToken = 0;
+const clipPlayer = el("clipPlayer");
+let clipWorker, clipURL, activeMode = null, clipToken = 0;
+let clipTitle = "";
 let clipSeconds = 30;
 const clockText = sec => Math.floor(sec/60) + ":" + String(Math.floor(sec%60)).padStart(2, "0");
 const clipStatus = message => { el("clipState").textContent = message; };
@@ -9,16 +11,18 @@ function stopPreview() {
   ++clipToken;
   clipWorker?.terminate();
   clipWorker = null;
-  if (clipNode) {
-    clipNode.onended = null;
-    clipNode.stop();
-    clipNode.disconnect();
-    clipNode = null;
+  clipPlayer.pause();
+  if (clipURL) {
+    clipPlayer.removeAttribute("src");
+    clipPlayer.load();
+    URL.revokeObjectURL(clipURL);
+    clipURL = null;
   }
+  clipPlayer.hidden = true;
   activeMode = null;
   el("hearSource").setAttribute("aria-pressed","false");
   el("hearPitch").setAttribute("aria-pressed","false");
-  el("stopPreview").disabled = true;
+  el("stopPreview").hidden = true;
   clipStatus("");
 }
 function resetPreview() {
@@ -68,96 +72,83 @@ function setupPreview() {
 }
 function updatePreviewLabel() {
   const step = Number(el("pitch").value);
-  el("hearPitch").textContent = step ? "听" + label(step).replaceAll(" ","") : "听当前调";
-  el("hearPitch").disabled = !step;
+  el("hearPitch").textContent = step ? "试听" + label(step).replaceAll(" ", "") : "试听片段";
+  el("hearSource").hidden = !step;
 }
 function previewPitchChanged() {
   updatePreviewLabel();
-  if (activeMode === "pitch") startPreview(Number(el("pitch").value) ? "pitch" : "source");
+  if (activeMode === "pitch" && (clipWorker || !clipPlayer.paused)) {
+    startPreview("pitch");
+  } else if (activeMode === "pitch" || (activeMode === "source" && !Number(el("pitch").value))) {
+    stopPreview();
+  }
 }
-function rememberClip(key, buffer) {
-  clipCache.set(key, buffer);
+function rememberClip(key, wav) {
+  clipCache.set(key, wav);
   let bytes = 0;
-  for (const b of clipCache.values()) bytes += b.length * b.numberOfChannels * 4;
+  for (const item of clipCache.values()) bytes += item.size;
   while (clipCache.size > 1 && (bytes > 56*1024*1024 || clipCache.size > 4)) {
-    const [oldest,b] = clipCache.entries().next().value;
-    bytes -= b.length * b.numberOfChannels * 4;
+    const [oldest,item] = clipCache.entries().next().value;
+    bytes -= item.size;
     clipCache.delete(oldest);
   }
 }
-async function startPreview(mode) {
+function startPreview(mode) {
   stopPreview();
   if (!decoded) return;
   player.pause();
   const token = clipToken;
-  activeMode = mode;
-  el("stopPreview").disabled = false;
-  el(mode === "source" ? "hearSource" : "hearPitch").setAttribute("aria-pressed","true");
   const {start,end} = clipBounds();
   const rate = decoded.sampleRate;
   const steps = mode === "source" ? 0 : Number(el("pitch").value);
-  const key = [start,end,steps,el("preserveVoice").checked].join("/");
-  const title = label(steps);
+  const preserveVoice = steps !== 0 && el("preserveVoice").checked;
+  const key = [start,end,steps,preserveVoice].join("/");
+  activeMode = mode;
+  clipTitle = label(steps);
+  el("stopPreview").hidden = false;
+  el(mode === "source" ? "hearSource" : "hearPitch").setAttribute("aria-pressed","true");
   function fail() {
     if (token !== clipToken) return;
     stopPreview();
-    clipStatus("片段未能播放，请重试或选择较短的片段。");
+    clipStatus("片段未能生成，请重新点试听。");
   }
-  function play(buffer,offset) {
+  function play(wav) {
     if (token !== clipToken) return;
-    clipNode = audioContext.createBufferSource();
-    clipNode.buffer = buffer;
-    clipNode.connect(audioContext.destination);
-    clipNode.onended = () => {
+    clipURL = URL.createObjectURL(wav);
+    clipPlayer.src = clipURL;
+    clipPlayer.loop = el("loopClip").checked;
+    clipPlayer.hidden = false;
+    clipStatus("片段已就绪 · " + clipTitle);
+    // Some mobile browsers require a fresh tap after the worker completes.
+    // Keep the native play control available even if automatic playback fails.
+    clipPlayer.play().catch(error => {
       if (token !== clipToken) return;
-      clipNode.disconnect();
-      clipNode = null;
-      stopPreview();
-    };
-    const duration = (end-start)/rate;
-    if (el("loopClip").checked) {
-      clipNode.loop = true;
-      clipNode.loopStart = offset;
-      clipNode.loopEnd = offset + duration;
-      clipNode.start(0,offset);
-    } else {
-      clipNode.start(0,offset,duration);
-    }
-    clipStatus("正在试听 · " + title);
+      if (error.name === "AbortError") return;
+      clipStatus(error.name === "NotAllowedError" ? "片段已就绪，点播放器的播放键。" : "未能开始播放，请点播放器的播放键重试。");
+    });
   }
   try {
-    audioContext ??= new AudioContext();
-    await audioContext.resume();
-    if (token !== clipToken) return;
-    if (!steps) return play(decoded,start/rate);
-    if (clipCache.has(key)) return play(clipCache.get(key),0);
+    if (clipCache.has(key)) return play(clipCache.get(key));
     clipStatus("正在准备片段…");
-    // Include surrounding audio so the analysis window sees the original attack.
-    const padding = Math.ceil(rate/4);
+    const padding = steps ? Math.ceil(rate/4) : 0;
     const from = Math.max(0,start-padding);
     const to = Math.min(decoded.length,end+padding);
     const channels = Array.from({length:decoded.numberOfChannels}, (_,c) => decoded.getChannelData(c).slice(from,to));
-    clipWorker = new Worker("process.js");
+    clipWorker = new Worker("process.js?v=7");
     clipWorker.onerror = fail;
     clipWorker.onmessage = ({data}) => {
-      if (token !== clipToken || "percent" in data) return;
-      if (data.error) return fail();
+      if (token !== clipToken) return;
+      if ("percent" in data) {
+        if (data.percent % 10 === 0) clipStatus("正在准备片段 · " + data.percent + "%");
+        return;
+      }
+      if (!data.wav) return fail();
       clipWorker.terminate();
       clipWorker = null;
-      try {
-        const clip = audioContext.createBuffer(data.channels.length,end-start,rate);
-        const slices = data.channels.map(ch=>ch.subarray(start-from,end-from));
-        let peak = 1;
-        for (const ch of slices) for (let i=0;i<ch.length;i++) peak=Math.max(peak,Math.abs(ch[i]));
-        slices.forEach((ch,c)=>{
-          if(peak>1) for(let i=0;i<ch.length;i++) ch[i]/=peak;
-          clip.copyToChannel(ch,c);
-        });
-        rememberClip(key,clip);
-        play(clip,0);
-      } catch { fail(); }
+      rememberClip(key,data.wav);
+      play(data.wav);
     };
-    clipWorker.postMessage({preview:true,channels,rate,steps,preserveVoice:el("preserveVoice").checked},channels.map(ch=>ch.buffer));
+    clipWorker.postMessage({preview:true,channels,rate,steps,preserveVoice,trimStart:start-from,trimEnd:end-from},channels.map(ch=>ch.buffer));
   } catch { fail(); }
 }
 el("clipStart").oninput = () => { stopPreview(); updateClipWindow(); };
@@ -172,5 +163,26 @@ document.querySelectorAll("[data-length]").forEach(button => {
 el("hearSource").onclick = () => startPreview("source");
 el("hearPitch").onclick = () => startPreview("pitch");
 el("stopPreview").onclick = stopPreview;
-el("loopClip").onchange = () => { if (activeMode) startPreview(activeMode); };
-player.addEventListener("play",stopPreview);
+el("loopClip").onchange = () => { clipPlayer.loop = el("loopClip").checked; };
+clipPlayer.addEventListener("playing", () => {
+  if (clipURL && !clipPlayer.paused) {
+    player.pause();
+    clipStatus("正在试听 · " + clipTitle);
+  }
+});
+clipPlayer.addEventListener("pause", () => {
+  if (clipURL && clipPlayer.paused && !clipPlayer.ended) clipStatus("已暂停 · " + clipTitle);
+});
+clipPlayer.addEventListener("ended", () => {
+  if (clipURL && clipPlayer.ended) clipStatus("试听结束 · " + clipTitle);
+});
+clipPlayer.addEventListener("error", () => {
+  if (clipURL && clipPlayer.error) clipStatus("浏览器无法播放这个片段，请重新点试听。");
+});
+player.addEventListener("play", () => { if (!player.paused) stopPreview(); });
+function stopPageAudio() {
+  player.pause();
+  stopPreview();
+}
+window.addEventListener("pagehide", stopPageAudio);
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopPageAudio(); });

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f8f8f4">
 <title>半音间 · 伴奏升降调</title><meta name="description" content="选一段伴奏试调，试听后导出整首 WAV 或 MP3。">
-<link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=7">
 </head><body>
 <header><div class="head"><a href="./" class="brand"><b class="brand-icon" aria-hidden="true">♭</b>半音间</a><span lang="en">Semitone Studio</span></div></header>
 <main>
 <section class="sleeve" aria-labelledby="cover-title">
-<h1 id="cover-title">半音间</h1>
-<div class="disc-window" aria-hidden="true"><div class="disc"><div class="label"></div></div></div>
+<h1 id="cover-title" lang="en">Semitone<br>Studio.</h1>
+<div class="sleeve-foot"><span>半音间</span><i aria-hidden="true">♭</i></div>
 </section>
 <div class="desk"><section class="card">
 <h2>伴奏升降调</h2>
@@ -20,10 +20,11 @@
 <label class="voice"><input id="preserveVoice" type="checkbox"><span>保留人声音色<small>适合带和声的伴奏</small></span></label>
 <section id="previewPanel" class="excerpt" aria-label="片段试调" hidden>
 <div class="row"><h3>片段试调</h3><div class="lengths" role="group" aria-label="试听长度"><button type="button" data-length="30" aria-pressed="true">30 秒</button><button type="button" data-length="60" aria-pressed="false">60 秒</button></div></div>
-<label for="clipStart" class="clip-time">起点 <output id="clipTime">0:00</output></label>
+<label for="clipStart" class="clip-time">拖动选择起点 <output id="clipTime">0:00</output></label>
 <div class="timeline"><canvas id="waveform" height="60" width="800" aria-hidden="true"></canvas><div id="selection" aria-hidden="true"></div><input id="clipStart" type="range" min="0" max="0" value="0" step="1" aria-label="片段起点"></div>
-<div class="preview-actions"><button id="hearSource" type="button">听原调</button><button id="hearPitch" type="button">听当前调</button><button id="stopPreview" type="button" disabled>停止</button></div>
+<div class="preview-actions"><button id="hearPitch" type="button">试听片段</button><button id="hearSource" type="button" hidden>对比原调</button><button id="stopPreview" type="button" hidden>停止</button></div>
+<audio id="clipPlayer" controls playsinline preload="auto" aria-label="片段播放器" hidden></audio>
 <div class="clip-footer"><label><input type="checkbox" id="loopClip">循环这段</label><span id="clipState" role="status"></span></div></section>
 <button class="primary" id="generate" disabled>生成整首伴奏</button><div id="notice" role="status"></div><progress id="progress" max="100" hidden></progress></section>
 <section id="listen" class="card playback" hidden><div class="row"><h3>整首试听</h3><div id="switch" hidden><button id="original" aria-pressed="true">原音频</button><button id="shifted" aria-pressed="false">调整后</button></div></div><audio controls preload="metadata" id="player" aria-label="伴奏试听"></audio><div id="exports" hidden><a id="wav" class="download">下载 WAV <small>音质优先</small></a><a id="mp3" class="download secondary">下载 MP3 <small>方便分享</small></a></div></section>
-</div></main><script src="app.js" defer></script><script src="preview.js" defer></script></body></html>
+</div></main><script src="app.js?v=7" defer></script><script src="preview.js?v=7" defer></script></body></html>

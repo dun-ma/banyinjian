@@ -142,7 +142,9 @@ onmessage = async ({data}) => {
   try {
     const shifted = await transpose(data.channels, data.rate, data.steps, data.preserveVoice);
     if (data.preview) {
-      postMessage({channels:shifted}, shifted.map(ch => ch.buffer));
+      const clip = shifted.map(channel => channel.subarray(data.trimStart, data.trimEnd));
+      const {wav} = await encode(clip, data.rate, true, false);
+      postMessage({wav});
     } else {
       postMessage(await encode(shifted, data.rate, data.reuseMp3, data.reuseWav));
     }

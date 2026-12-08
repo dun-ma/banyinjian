@@ -138,7 +138,7 @@ el("generate").onclick = () => {
   const steps = +el("pitch").value;
   function fail(message) { invalidate(); notice(message); }
   try {
-    worker = new Worker("process.js");
+    worker = new Worker("process.js?v=7");
     const current = worker;
     el("generate").disabled = true;
     el("generate").textContent = "正在生成…";

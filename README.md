@@ -14,3 +14,9 @@
 
 - [Rubber Band 3.3.0](https://breakfastquay.com/files/releases/rubberband-3.3.0.tar.bz2) 与 [rubberband-wasm 3.3.0 封装及构建脚本](https://github.com/Daninet/rubberband-wasm)。授权文本随网页音频组件提供。
 - [wasm-media-encoders 0.7.0](https://github.com/arseneyr/wasm-media-encoders) 提供 [LAME MP3 编码器](https://lame.sourceforge.io/) 的 WebAssembly 构建。
+
+## 开源许可与源码
+
+半音间自有代码和构建脚本采用 **GNU GPL 第 2 版或任何后续版本（GPL-2.0-or-later）**。第三方组件保留各自许可。v0.1.0 的完整源码包包含网页源码、音频引擎及编码器的对应源码、构建脚本和发布文件校验值。
+
+[下载本版源码](https://github.com/dun-ma/banyinjian/archive/refs/tags/v0.1.0.zip) · [运行与构建](BUILDING.md) · [项目许可证](LICENSE) · [第三方许可](THIRD_PARTY.md)

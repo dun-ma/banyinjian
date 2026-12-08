@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 importScripts("vendor/rubberband.js", "vendor/mp3-encoder.js");
 let lastPercent = -1;
 function report(value) {

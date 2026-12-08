@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 "use strict";
 const clipCache = new Map();
 const clipPlayer = el("clipPlayer");

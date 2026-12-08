@@ -1,10 +1,11 @@
 <!doctype html>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f8f8f4">
 <title>伴奏升降调 · 半音间</title><meta name="description" content="选一段伴奏试调，试听后导出整首 WAV 或 MP3。">
 <link rel="canonical" href="https://keyshift-0wae.onrender.com/">
-<link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=10">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=11">
 </head><body>
 <header><div class="head"><a href="./" class="brand"><b class="brand-icon" aria-hidden="true">♭</b><span class="brand-name">半音间</span></a><span lang="en">Semitone Studio</span></div></header>
 <main>
@@ -28,4 +29,6 @@
 <div class="clip-footer"><label><input type="checkbox" id="loopClip">循环这段</label><span id="clipState" role="status"></span></div></section>
 <button class="primary" id="generate" disabled>生成整首伴奏</button><div id="notice" role="status"></div><progress id="progress" max="100" hidden></progress></section>
 <section id="listen" class="card playback" hidden><div class="row"><h3>整首试听</h3><div id="switch" hidden><button id="original" aria-pressed="true">原音频</button><button id="shifted" aria-pressed="false">调整后</button></div></div><audio controls preload="metadata" id="player" aria-label="伴奏试听"></audio><div id="exports" hidden><a id="wav" class="download">下载 WAV <small>音质优先</small></a><a id="mp3" class="download secondary">下载 MP3 <small>方便分享</small></a></div></section>
-</div></main><script src="app.js?v=7" defer></script><script src="preview.js?v=7" defer></script></body></html>
+</div></main>
+<footer class="site-foot"><a href="source.html">源码与许可</a></footer>
+<script src="app.js?v=7" defer></script><script src="preview.js?v=7" defer></script></body></html>

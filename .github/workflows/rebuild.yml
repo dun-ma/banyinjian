@@ -1,0 +1,28 @@
+name: Verify open-source build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/rebuild.yml"
+      - "scripts/**"
+      - "vendor/**"
+      - "SHA256SUMS"
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify distributed assets and audio
+        run: |
+          python3 scripts/build.py --verify-release public
+          node scripts/check-audio.cjs public
+      - name: Compile both audio modules and JavaScript bindings
+        run: |
+          bash scripts/rebuild-audio.sh rebuilt-audio
+          python3 scripts/build.py --audio-dir rebuilt-audio public-rebuilt
+          node scripts/check-audio.cjs public-rebuilt
